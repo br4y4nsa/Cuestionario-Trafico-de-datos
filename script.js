@@ -184,14 +184,20 @@ function getGraphicsCard() {
 
 function extractAdvancedTelemetry() {
     const ua = navigator.userAgent;
-    
-    if (/Android.*?; (.*?) Build/.test(ua)) userExposedData.deviceModel = `Android (${ua.match(/Android.*?; (.*?) Build/)[1]})`;
-    else if (/iPhone/.test(ua)) userExposedData.deviceModel = "Apple iPhone";
-    else userExposedData.deviceModel = "PC / Laptop de Escritorio";
-
-    if (ua.indexOf("Win") !== -1) userExposedData.os = "Windows";
-    else if (ua.indexOf("Mac") !== -1) userExposedData.os = "MacOS";
-    else if (ua.indexOf("Linux") !== -1) userExposedData.os = "Linux";
+    // Detección unificada de Modelo y OS
+    if (/Android/i.test(ua)) {
+        userExposedData.deviceModel = "Smartphone / Tablet";
+        userExposedData.os = "Android";
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+        userExposedData.deviceModel = "Dispositivo Apple Móvil";
+        userExposedData.os = "iOS";
+    } else {
+        userExposedData.deviceModel = "PC / Laptop de Escritorio";
+        if (ua.indexOf('Win') !== -1) userExposedData.os = "Windows";
+        else if (ua.indexOf('Mac') !== -1) userExposedData.os = "MacOS";
+        else if (ua.indexOf('Linux') !== -1) userExposedData.os = "Linux";
+        else userExposedData.os = "Desconocido";
+    }
     
     if (/Chrome/.test(ua) && !/Edge/.test(ua)) userExposedData.browserInfo = "Google Chrome / Chromium";
     else if (/Firefox/.test(ua)) userExposedData.browserInfo = "Mozilla Firefox";
@@ -201,7 +207,7 @@ function extractAdvancedTelemetry() {
     userExposedData.gpu = getGraphicsCard();
     userExposedData.canvasFingerprint = getCanvasFingerprint();
     userExposedData.plugins = getPlugins();
-    detectExtensions();
+   // detectExtensions();
 
     if ('getBattery' in navigator) {
         navigator.getBattery().then(b => userExposedData.battery = `${(b.level * 100).toFixed(0)}%`);
@@ -322,6 +328,7 @@ function showResults() {
                     <tr><td style="padding: 4px 0; color: #777;">ZONA HORARIA:</td><td><strong style="color: white;">${userExposedData.timeZone}</strong></td></tr>
                     <tr><td style="padding: 4px 0; color: #777;">IP RED:</td><td><strong style="color: yellow;">${userExposedData.ip}</strong></td></tr>
                     <tr><td style="padding: 4px 0; color: #777;">SISTEMA OP.:</td><td><strong style="color: white;">${userExposedData.os}</strong></td></tr>
+		    <tr><td style="padding: 4px 0; color: #777;">BATERÍA:</td><td><strong style="color: #00FF41;">${userExposedData.battery || "No calculada"}</strong></td></tr>
                     <tr><td style="padding: 4px 0; color: #777;">MODELO:</td><td><strong style="color: white;">${userExposedData.deviceModel}</strong></td></tr>
                     <tr><td style="padding: 4px 0; color: #777;">RESOLUCIÓN:</td><td><strong style="color: white;">${userExposedData.screenRes}</strong></td></tr>
                     <tr><td style="padding: 4px 0; color: #777;">IDIOMA:</td><td><strong style="color: white;">${userExposedData.language}</strong></td></tr>
